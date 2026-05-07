@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificados — Rodrigo Ferreira</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --surface: #151921;
+      --surface-hover: #1c2230;
+      --border: #252d3a;
+      --text: #e4e8ef;
+      --text-muted: #8a94a6;
+      --accent: #4e9af5;
+      --accent-glow: rgba(78, 154, 245, 0.15);
+      --grade-green: #34d399;
+      --grade-bg: rgba(52, 211, 153, 0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(78, 154, 245, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(78, 154, 245, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeUp 0.8s ease-out;
+    }
+
+    .header__label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-glow);
+      border: 1px solid rgba(78, 154, 245, 0.2);
+      padding: 6px 18px;
+      border-radius: 20px;
+      margin-bottom: 24px;
+    }
+
+    .header__name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 6vw, 48px);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header__subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .header__subtitle a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+
+    .header__subtitle a:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    .divider {
+      width: 48px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      margin: 32px auto;
+      border-radius: 2px;
+    }
+
+    /* Certificate Cards */
+    .cert-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cert-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 28px 28px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.6s ease-out both;
+    }
+
+    .cert-card:nth-child(1) { animation-delay: 0.1s; }
+    .cert-card:nth-child(2) { animation-delay: 0.18s; }
+    .cert-card:nth-child(3) { animation-delay: 0.26s; }
+    .cert-card:nth-child(4) { animation-delay: 0.34s; }
+    .cert-card:nth-child(5) { animation-delay: 0.42s; }
+
+    .cert-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      border-radius: 3px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .cert-card:hover {
+      background: var(--surface-hover);
+      border-color: rgba(78, 154, 245, 0.25);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .cert-card:hover::before {
+      opacity: 1;
+    }
+
+    .cert-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cert-info__title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .cert-info__institution {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .cert-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .cert-grade {
+      text-align: center;
+      padding: 8px 14px;
+      background: var(--grade-bg);
+      border-radius: 10px;
+      border: 1px solid rgba(52, 211, 153, 0.15);
+    }
+
+    .cert-grade__value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--grade-green);
+      line-height: 1;
+    }
+
+    .cert-grade__label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    .cert-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(78, 154, 245, 0.2);
+      color: var(--accent);
+      text-decoration: none;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .cert-link:hover {
+      background: var(--accent);
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .cert-link svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 56px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      animation: fadeUp 0.8s ease-out 0.5s both;
+    }
+
+    .footer__text {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .footer__text a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .footer__text a:hover {
+      text-decoration: underline;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Mobile */
+    @media (max-width: 600px) {
+      .container { padding: 40px 16px 60px; }
+      .cert-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px 20px;
+      }
+      .cert-right {
+        width: 100%;
+        justify-content: space-between;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header__label">Portfólio de Certificados</div>
+      <h1 class="header__name">Rodrigo Ferreira</h1>
+      <p class="header__subtitle">
+        Engenharia de Controle e Automação — UFMG<br>
+        <a href="https://github.com/RodrigoNotini" target="_blank">github.com/RodrigoNotini</a>
+      </p>
+      <div class="divider"></div>
+    </header>
+
+    <section class="cert-list">
+
+      <div class="cert-card">
+        <div class="cert-info">
+          <div class="cert-info__title">Backend Development and API Creation</div>
+          <div class="cert-info__institution">Packt — Coursera</div>
+        </div>
+        <div class="cert-right">
+          <div class="cert-grade">
+            <div class="cert-grade__value">99.9%</div>
+            <div class="cert-grade__label">Nota</div>
+          </div>
+          <a href="https://coursera.org/share/c82876f8065b5806da7c56cc8257464d" target="_blank" class="cert-link" title="Ver certificado">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-4.5-4.5L21 3m0 0h-5.25M21 3v5.25"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="cert-card">
+        <div class="cert-info">
+          <div class="cert-info__title">Python Project for Data Science</div>
+          <div class="cert-info__institution">IBM — Coursera</div>
+        </div>
+        <div class="cert-right">
+          <div class="cert-grade">
+            <div class="cert-grade__value">97%</div>
+            <div class="cert-grade__label">Nota</div>
+          </div>
+          <a href="https://coursera.org/share/6e86734f2dba454cf8ba5a600b6431e9" target="_blank" class="cert-link" title="Ver certificado">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-4.5-4.5L21 3m0 0h-5.25M21 3v5.25"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="cert-card">
+        <div class="cert-info">
+          <div class="cert-info__title">Foundations of Business Strategy</div>
+          <div class="cert-info__institution">University of Virginia — Coursera</div>
+        </div>
+        <div class="cert-right">
+          <div class="cert-grade">
+            <div class="cert-grade__value">93.7%</div>
+            <div class="cert-grade__label">Nota</div>
+          </div>
+          <a href="https://coursera.org/share/af035b7f5afb97dca629954e53b79a34" target="_blank" class="cert-link" title="Ver certificado">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-4.5-4.5L21 3m0 0h-5.25M21 3v5.25"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="cert-card">
+        <div class="cert-info">
+          <div class="cert-info__title">What is Data Science?</div>
+          <div class="cert-info__institution">IBM — Coursera</div>
+        </div>
+        <div class="cert-right">
+          <div class="cert-grade">
+            <div class="cert-grade__value">99.9%</div>
+            <div class="cert-grade__label">Nota</div>
+          </div>
+          <a href="https://coursera.org/share/217ba028e92323f874ce7964c59f6bdc" target="_blank" class="cert-link" title="Ver certificado">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-4.5-4.5L21 3m0 0h-5.25M21 3v5.25"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="cert-card">
+        <div class="cert-info">
+          <div class="cert-info__title">Python for Data Science, AI & Development</div>
+          <div class="cert-info__institution">IBM — Coursera</div>
+        </div>
+        <div class="cert-right">
+          <div class="cert-grade">
+            <div class="cert-grade__value">96.2%</div>
+            <div class="cert-grade__label">Nota</div>
+          </div>
+          <a href="https://coursera.org/share/2d4d145f61a4544bbc8fe70371752257" target="_blank" class="cert-link" title="Ver certificado">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-4.5-4.5L21 3m0 0h-5.25M21 3v5.25"/></svg>
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+    <footer class="footer">
+      <p class="footer__text">
+        Rodrigo Ferreira · Engenharia de Controle e Automação · UFMG<br>
+        <a href="mailto:rodrigo.ferr.not@gmail.com">rodrigo.ferr.not@gmail.com</a> · 
+        <a href="https://github.com/RodrigoNotini" target="_blank">GitHub</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
